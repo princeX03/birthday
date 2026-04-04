@@ -1,0 +1,99 @@
+import 'dart:async';
+import 'package:flutter/material.dart';
+
+void main() {
+  runApp(const CounterApp());
+}
+
+class CounterApp extends StatelessWidget {
+  const CounterApp({super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    return const MaterialApp(
+      debugShowCheckedModeBanner: false,
+      home: CounterScreen(),
+    );
+  }
+}
+
+class CounterScreen extends StatefulWidget {
+  const CounterScreen({super.key});
+
+  @override
+  State<CounterScreen> createState() => _CounterScreenState();
+}
+
+class _CounterScreenState extends State<CounterScreen> {
+  int counter = 0;
+  Timer? timer;
+
+  void startCounter() {
+    timer ??= Timer.periodic(
+      const Duration(seconds: 1),
+      (Timer t) {
+        setState(() {
+          counter++;
+        });
+      },
+    );
+  }
+
+  void pauseCounter() {
+    timer?.cancel();
+    timer = null;
+  }
+
+  void resetCounter() {
+    pauseCounter();
+    setState(() {
+      counter = 0;
+    });
+  }
+
+  @override
+  void dispose() {
+    timer?.cancel();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return Scaffold(
+      appBar: AppBar(
+        title: const Text("Auto Increment Counter"),
+        centerTitle: true,
+      ),
+      body: Column(
+        mainAxisAlignment: MainAxisAlignment.center,
+        children: [
+          Text(
+            counter.toString(),
+            style: const TextStyle(
+              fontSize: 80,
+              fontWeight: FontWeight.bold,
+            ),
+          ),
+          const SizedBox(height: 40),
+          Row(
+            mainAxisAlignment: MainAxisAlignment.spaceEvenly,
+            children: [
+              ElevatedButton(
+                onPressed: startCounter,
+                child: const Text("Start"),
+              ),
+              ElevatedButton(
+                onPressed: pauseCounter,
+                child: const Text("Pause"),
+              ),
+              ElevatedButton(
+                onPressed: resetCounter,
+                child: const Text("Reset"),
+              ),
+            ],
+          ),
+        ],
+      ),
+    );
+  }
+}

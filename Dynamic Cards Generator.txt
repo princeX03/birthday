@@ -1,0 +1,117 @@
+import 'dart:math';
+import 'package:flutter/material.dart';
+
+void main() {
+  runApp(const CardApp());
+}
+
+class CardApp extends StatelessWidget {
+  const CardApp({super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    return MaterialApp(
+      debugShowCheckedModeBanner: false,
+      home: const InputScreen(),
+    );
+  }
+}
+
+// ---------- First Screen ----------
+class InputScreen extends StatefulWidget {
+  const InputScreen({super.key});
+
+  @override
+  State<InputScreen> createState() => _InputScreenState();
+}
+
+class _InputScreenState extends State<InputScreen> {
+  final TextEditingController controller = TextEditingController();
+
+  void goToCardsPage() {
+    int count = int.parse(controller.text);
+    Navigator.push(
+      context,
+      MaterialPageRoute(
+        builder: (context) => CardsScreen(cardCount: count),
+      ),
+    );
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return Scaffold(
+      appBar: AppBar(
+        title: const Text('Dynamic Cards Generator'),
+        backgroundColor: Colors.blue,
+      ),
+      body: Padding(
+        padding: const EdgeInsets.all(16),
+        child: Column(
+          children: [
+            TextField(
+              controller: controller,
+              keyboardType: TextInputType.number,
+              decoration: const InputDecoration(
+                labelText: 'Enter number of cards',
+                border: OutlineInputBorder(),
+              ),
+            ),
+            const SizedBox(height: 20),
+            ElevatedButton(
+              onPressed: goToCardsPage,
+              child: const Text('Generate Cards'),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+// ---------- Second Screen ----------
+class CardsScreen extends StatelessWidget {
+  final int cardCount;
+
+  CardsScreen({super.key, required this.cardCount});
+
+  final Random random = Random();
+
+  Color getRandomColor() {
+    return Color.fromARGB(
+      255,
+      random.nextInt(256),
+      random.nextInt(256),
+      random.nextInt(256),
+    );
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return Scaffold(
+      appBar: AppBar(
+        title: const Text('Generated Cards'),
+        backgroundColor: Colors.green,
+      ),
+      body: ListView.builder(
+        itemCount: cardCount,
+        itemBuilder: (context, index) {
+          return Card(
+            color: getRandomColor(),
+            margin: const EdgeInsets.all(10),
+            elevation: 6,
+            child: ListTile(
+              title: Text(
+                'Card ${index + 1}',
+                style: const TextStyle(
+                  color: Colors.white,
+                  fontSize: 18,
+                ),
+              ),
+            ),
+          );
+        },
+      ),
+    );
+  }
+}

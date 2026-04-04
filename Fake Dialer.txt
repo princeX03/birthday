@@ -1,0 +1,79 @@
+import 'package:flutter/material.dart';
+
+void main() {
+  runApp(const FakeDialerApp());
+}
+
+class FakeDialerApp extends StatelessWidget {
+  const FakeDialerApp({super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    return const MaterialApp(
+      debugShowCheckedModeBanner: false,
+      home: DialerScreen(),
+    );
+  }
+}
+
+class DialerScreen extends StatefulWidget {
+  const DialerScreen({super.key});
+
+  @override
+  State<DialerScreen> createState() => _DialerScreenState();
+}
+
+class _DialerScreenState extends State<DialerScreen> {
+  final TextEditingController phoneController = TextEditingController();
+
+  void showCallDialog() {
+    String number = phoneController.text;
+    if (number.isEmpty) return;
+
+    showDialog(
+      context: context,
+      builder: (context) => AlertDialog(
+        title: const Text('Calling'),
+        content: Text('Calling $number...'),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(context),
+            child: const Text('End Call'),
+          ),
+        ],
+      ),
+    );
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return Scaffold(
+      appBar: AppBar(
+        title: const Text('Fake Dialer'),
+        backgroundColor: Colors.green,
+      ),
+      body: Padding(
+        padding: const EdgeInsets.all(16),
+        child: Column(
+          children: [
+            TextField(
+              controller: phoneController,
+              keyboardType: TextInputType.phone,
+              decoration: const InputDecoration(
+                labelText: 'Enter phone number',
+                border: OutlineInputBorder(),
+                prefixIcon: Icon(Icons.phone),
+              ),
+            ),
+            const SizedBox(height: 20),
+            ElevatedButton.icon(
+              onPressed: showCallDialog,
+              icon: const Icon(Icons.call),
+              label: const Text('Call'),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}

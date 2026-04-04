@@ -1,0 +1,92 @@
+import 'dart:async';
+import 'package:flutter/material.dart';
+
+void main() {
+  runApp(const LoadingApp());
+}
+
+class LoadingApp extends StatelessWidget {
+  const LoadingApp({super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    return const MaterialApp(
+      debugShowCheckedModeBanner: false,
+      home: LoadingScreen(),
+    );
+  }
+}
+
+class LoadingScreen extends StatefulWidget {
+  const LoadingScreen({super.key});
+
+  @override
+  State<LoadingScreen> createState() => _LoadingScreenState();
+}
+
+class _LoadingScreenState extends State<LoadingScreen> {
+  double progress = 0.0;
+  String message = "";
+  Timer? timer;
+
+  void startLoading() {
+    setState(() {
+      progress = 0.0;
+      message = "Loading your awesome content...";
+    });
+
+    timer?.cancel();
+
+    timer = Timer.periodic(const Duration(milliseconds: 100), (Timer t) {
+      setState(() {
+        progress += 0.01;
+
+        if (progress >= 1.0) {
+          progress = 1.0;
+          message = "Finished!";
+          t.cancel();
+        }
+      });
+    });
+  }
+
+  @override
+  void dispose() {
+    timer?.cancel();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return Scaffold(
+      appBar: AppBar(
+        title: const Text("Loading Screen"),
+        centerTitle: true,
+      ),
+      body: Padding(
+        padding: const EdgeInsets.all(20),
+        child: Column(
+          mainAxisAlignment: MainAxisAlignment.center,
+          children: [
+            LinearProgressIndicator(
+              value: progress,
+              minHeight: 20,
+              color: Colors.blue,
+              backgroundColor: Colors.grey.shade300,
+            ),
+            const SizedBox(height: 20),
+            Text(
+              message,
+              style: const TextStyle(fontSize: 18),
+            ),
+            const SizedBox(height: 40),
+            ElevatedButton(
+              onPressed: startLoading,
+              child: const Text("Start Loading"),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}
